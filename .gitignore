@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+runs/
+pose_eval/weights/
+*.pt
+*.engine
+*.onnx
+*.mp4
+*.avi
+.env

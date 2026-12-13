@@ -1,0 +1,7 @@
+# Install a compatible PyTorch build for your CPU, CUDA, or Jetson system first.
+numpy==2.4.6
+scipy==1.17.1
+PyYAML==6.0.3
+ultralytics==8.4.174
+lap==0.5.13
+opencv-python-headless==5.0.0.93
