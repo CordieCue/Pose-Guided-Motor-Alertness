@@ -1,0 +1,185 @@
+{
+ "casualty": "casualty_175301__replay",
+ "result": "ABSENT",
+ "reason": "did not obey; no movement",
+ "path": [
+  "posture=lying",
+  "hand_move=NOT_OBEYED",
+  "motion=still"
+ ],
+ "flags": [
+  "video ended during the response window (at 13.40 s, deadline 13.69 s)"
+ ],
+ "source": "<casualty folder>",
+ "mode": "file",
+ "fps": 15.0,
+ "frames": 202,
+ "observed_s": 13.38,
+ "timing": {
+  "posture": {
+   "t_start": 0.023648832000162656,
+   "t_end": 2.0797653440001795
+  },
+  "prompt_response": {
+   "t_start": 2.127,
+   "t_end": 13.403037568000173
+  },
+  "motion": {
+   "on": "04_response frames",
+   "frames": 170
+  }
+ },
+ "median_ms": {
+  "pose": 0.0,
+  "hands": null,
+  "motion": 152.2
+ },
+ "wall_s": 26.0,
+ "host": "<replay host>",
+ "steps": {
+  "posture": {
+   "windows": [
+    {
+     "posture": "lying",
+     "sitting_support": null,
+     "confidence": 1.0,
+     "fractions": {
+      "lying": 1.0,
+      "sitting": 0.0,
+      "standing": 0.0
+     },
+     "known_frame_frac": 1.0,
+     "median_phi": 106.8,
+     "median_S": -0.1,
+     "median_knee_max": 164.59,
+     "median_aspect": 2.74,
+     "fallback_frac": 0.0,
+     "target_frac": 1.0,
+     "frames": 31,
+     "vote_window_frames": 9,
+     "window": 1,
+     "t_start": 0.02,
+     "t_end": 2.01
+    }
+   ],
+   "posture_s": 2.0,
+   "fps": 15.0,
+   "posture": "lying",
+   "branch": "lying",
+   "decision": {
+    "posture": "lying",
+    "sitting_support": null,
+    "confidence": 1.0,
+    "fractions": {
+     "lying": 1.0,
+     "sitting": 0.0,
+     "standing": 0.0
+    },
+    "known_frame_frac": 1.0,
+    "median_phi": 106.8,
+    "median_S": -0.1,
+    "median_knee_max": 164.59,
+    "median_aspect": 2.74,
+    "fallback_frac": 0.0,
+    "target_frac": 1.0,
+    "frames": 31,
+    "vote_window_frames": 9,
+    "window": 1,
+    "t_start": 0.02,
+    "t_end": 2.01
+   },
+   "decided_on": "frames 0..30 of this step"
+  },
+  "response": {
+   "verdict": "NOT_OBEYED",
+   "decided_by": [
+    "yolo_hand_move_either"
+   ],
+   "late": false,
+   "per_source": {
+    "yolo_hand_move_either": {
+     "verdict": "NOT_OBEYED",
+     "late": false,
+     "first_hold_start_s": null,
+     "hold_complete_s": null,
+     "longest_hold_s": 0.0,
+     "arms": "",
+     "visible_frac": 1.0,
+     "baseline_frames": 32,
+     "baseline_in_pose": 0.0
+    }
+   },
+   "response_s": 5.3,
+   "frames": 170,
+   "i_cmd": 32,
+   "test": "hand_move",
+   "hold_s": 1.0,
+   "sources": [
+    "yolo_hand_move_either"
+   ],
+   "hand_move": {
+    "mode": "raise",
+    "above_shoulder": -0.3,
+    "both_above_shoulder": -0.3,
+    "peak_distance": {
+     "left": 0.03,
+     "right": 0.008
+    },
+    "move_threshold": 0.45,
+    "not_counted": [
+     [
+      2.127,
+      4.627
+     ]
+    ],
+    "baseline_arms": [
+     "left",
+     "right"
+    ]
+   }
+  },
+  "motion": {
+   "motion": {
+    "moving": false,
+    "judged_frac": 0.976,
+    "frames": 170,
+    "moving_time_s": 0.0,
+    "peak_score": 0.52,
+    "peak_joint": "l_elbow",
+    "peak_baseline_frames": 15,
+    "peak_t_s": 2.93,
+    "first_moving_t_s": null
+   },
+   "counted_from": "prompt start",
+   "window": "response video (04_response/frames.avi)",
+   "frames": 170,
+   "params": {
+    "ks": [
+     1,
+     5,
+     15
+    ],
+    "strides": [
+     1,
+     1,
+     1
+    ],
+    "thr_px": {
+     "1": 0.247,
+     "5": 1.304,
+     "15": 1.784
+    },
+    "kp_conf": 0.3,
+    "margin": 0.3,
+    "max_side": 1280,
+    "settle": 3,
+    "cam_gate": 2.0,
+    "need": 2,
+    "window": 3,
+    "flow": "dis_medium"
+   },
+   "late_response": null
+  }
+ },
+ "folder": "<casualty folder>"
+}

@@ -4,6 +4,12 @@ A standalone version of the **motor alertness** branch of an upstream Gate-3 res
 
 This is a research pipeline, not a clinically validated diagnostic device. A label is meaningful only with the recorded decision path and capture conditions.
 
+| Sitting, raises a hand: **NORMAL** | Lying, moves but no raise: **ABNORMAL** | Lying still: **ABSENT** |
+| :---: | :---: | :---: |
+| ![Sitting casualty raises a hand after the prompt; the box and skeleton follow the arm up](examples/01_NORMAL_sitting_raises_hand/preview.gif) | ![Lying casualty does not raise a hand but moves, so the movement check returns ABNORMAL](examples/04_ABNORMAL_lying_moves_without_raising/preview.gif) | ![Lying casualty stays still through the prompt; the movement check finds no motion](examples/06_ABSENT_lying_still/preview.gif) |
+
+*Real rover footage replayed with the current rule; faces are blurred. All six examples are in [Examples](#examples).*
+
 ## What it does
 
 ```text
@@ -15,15 +21,70 @@ camera or video
          unsupported --------------------------> NORMAL
          supported or unknown -> prompt
        lying -------------------> prompt
-  -> ask the person to raise an arm (one attempt by default)
-       arm raised and held ---------------------> NORMAL
+  -> ask the person to raise their hands (one attempt by default)
+       a hand moved up to shoulder height, held -> NORMAL
        no response -> camera-compensated motion check
          movement -----------------------------> ABNORMAL
          no movement --------------------------> ABSENT
   -> insufficient usable evidence -------------> NOT_TESTABLE
 ```
 
-The pose and decision code follows the upstream Gate-3 repository `time-optimised` commit `b8d37f5`, under `triage/motor/`. Posture and motion rules come from `triage/pose_eval/` in that same commit. The defaults in [config.yaml](config.yaml) follow that source: one prompt attempt, a 5.3-second response window, and parallel optical-flow baselines. The motor session also exposes `flow_begin`, `flow_posture`, `flow_round`, `flow_movement`, and `flow_decide` for coordination by the full rover pipeline. GPU precision, priority, and pose-worker options remain available as overrides. The local `dtc_g3_data` material was used only as test input and checkpoint reference; no dataset or model weights are published here.
+The pose and decision code follows the upstream Gate-3 repository `time-optimised` commit `b8d37f5`, under `triage/motor/`. Posture and motion rules come from `triage/pose_eval/` in that same commit. The defaults in [config.yaml](config.yaml) follow that source: one prompt attempt, a 5.3-second response window, and parallel optical-flow baselines. The motor session also exposes `flow_begin`, `flow_posture`, `flow_round`, `flow_movement`, and `flow_decide` for coordination by the full rover pipeline. GPU precision, priority, and pose-worker options remain available as overrides. The prompted test is the `hand_move` rule (`ma/handmove.py`), added upstream on 2026-11-10 in commit `f98ae8c` of the same branch; the older arm-angle rule stays selectable as `prompt.test: raise_arm`. Local test recordings were used only as test input and checkpoint reference; no dataset or model weights are published here.
+
+## Data flow
+
+[![Data flow of one motor-alertness assessment: inputs, tracking, the five-step decision tree, the four verdicts and the saved evidence](docs/motor-flow.svg)](docs/motor-flow.svg)
+
+### The hand_move rule
+
+The prompt asks the casualty to raise their hands. `ma/handmove.py` then compares each wrist with the casualty's own shoulder, so small camera or body shifts cancel out:
+
+- **Baseline:** the median wrist-to-shoulder position over the 2 s before the prompt, and a body scale = max(shoulder width, torso length).
+- **Obeyed:** a wrist moves **up at least 0.45 x body** from its baseline **and** ends **no more than 0.30 x body below its shoulder** (at, near or above the shoulder), held for **1.0 s**. One hand is enough.
+- **Not counted:** a hand that moves earlier than 2.5 s before the prompt audio ends, because the person has not heard the instruction yet.
+- **Not judged:** frames where the torso has moved more than 0.25 x body from the baseline (sat up, rolled over, camera moved). The movement check then decides.
+
+Upstream laptop test runs measured real raises above +0.48 x body relative to the shoulder, while fidgeting, reaching forward or touching the face stayed at or below +0.16. The thresholds are in [config.yaml](config.yaml) under `hand_move`, and [tests/test_handmove.py](tests/test_handmove.py) checks raises, chest-height lifts, sideways moves, body shifts and raises during the prompt.
+
+## Examples
+
+Six casualties recorded by the rover's camera during field runs, replayed with `replay.py` and the current `hand_move` rule on their saved tracks, then rendered with `ma/render.py`. Faces are blurred. In every case the replayed verdict matched the verdict the rover gave live.
+
+| | Example | Verdict | Decision path |
+| --- | --- | --- | --- |
+| 01 | [Sitting, raises a hand](examples/01_NORMAL_sitting_raises_hand/) | **NORMAL** | sitting > supported > hand_move OBEYED (hold complete 4.9 s after the prompt) |
+| 02 | [Standing](examples/02_NORMAL_standing/) | **NORMAL** | standing: no prompt needed |
+| 03 | [Standing, arms folded](examples/03_NORMAL_standing_arms_folded/) | **NORMAL** | standing: no prompt needed |
+| 04 | [Lying, moves without raising](examples/04_ABNORMAL_lying_moves_without_raising/) | **ABNORMAL** | lying > hand_move NOT_OBEYED > movement seen |
+| 05 | [Arms not judgeable, motion decides](examples/05_ABNORMAL_arms_not_judgeable_motion_decides/) | **ABNORMAL** | lying > hand_move NOT_ASSESSABLE > movement seen |
+| 06 | [Lying still](examples/06_ABSENT_lying_still/) | **ABSENT** | lying > hand_move NOT_OBEYED > no movement |
+
+| 02 · Standing | 03 · Standing, arms folded | 05 · Motion decides |
+| :---: | :---: | :---: |
+| ![Standing casualty: the posture vote gives standing, so NORMAL without a prompt](examples/02_NORMAL_standing/preview.gif) | ![Standing casualty with folded arms: NORMAL without a prompt](examples/03_NORMAL_standing_arms_folded/preview.gif) | ![Casualty whose arms are not visible enough for the hand rule; movement decides ABNORMAL](examples/05_ABNORMAL_arms_not_judgeable_motion_decides/preview.gif) |
+
+Each example folder has:
+
+| File | Contents |
+| --- | --- |
+| `annotated_session.mp4` | All steps in order: green box and skeleton of the locked casualty, the hand state and motion score per frame (top), the verdict and path (bottom) |
+| `input_posture.mp4`, `input_response.mp4` | The raw camera frames of each step (faces blurred) |
+| `decision.json` | Final verdict, decision path, flags and timings |
+| `result_<step>.json` | Each step's own result, such as the posture vote, the hand_move numbers or the motion peak |
+| `preview.gif` | The first 14 s of the annotated session, as shown above |
+
+**What to look out for.** These are honest outputs, including their weak points:
+
+- **05:** the posture vote says *lying*, but the casualty is sitting on the ground with legs out. The arms were too often out of view for the hand rule (`NOT_ASSESSABLE`), so the movement check decided. The verdict is still ABNORMAL, but through the fallback path.
+- **04:** the movement that made it ABNORMAL is small (peak 2.23 at the left hip). It is above the measured noise threshold, but close to the ABSENT boundary.
+- **06:** the skeleton on the lying casualty is loose around the head and shoulders. The movement check uses the tracked joints with camera motion removed, so it still finds no motion.
+- **04, 05, 06:** the flag `video ended during the response window` means the saved recording stopped 0.2–0.3 s before the response deadline. The verdict was already clear.
+
+To reproduce a replay on your own saved run:
+
+```bash
+python replay.py runs/<casualty-folder> --render     # prints old -> new verdict; annotated videos in runs/replays/
+```
 
 ## Technology stack
 
@@ -86,10 +147,14 @@ Video length must cover the posture window, prompt audio, response window, and a
 | [config.yaml](config.yaml) | Time-optimised source defaults and rule thresholds |
 | [ma/pipeline.py](ma/pipeline.py) | Sequential decision engine and evidence capture |
 | [ma/pose.py](ma/pose.py) | YOLO pose, ByteTrack, nearest-person lock, optional worker |
-| [ma/raisearm.py](ma/raisearm.py) | Default arm-raise response rule and self-check |
+| [ma/handmove.py](ma/handmove.py) | Default `hand_move` response rule (hand up to shoulder height, held) |
+| [ma/raisearm.py](ma/raisearm.py) | Older arm-angle rule (`prompt.test: raise_arm`) and self-check |
 | [pose_eval/pose_eval/posture.py](pose_eval/pose_eval/posture.py) | Posture rule |
 | [pose_eval/pose_eval/motion2.py](pose_eval/pose_eval/motion2.py) | Movement detector |
 | [tests/test_smoke.py](tests/test_smoke.py) | Fast standalone and rover-default checks |
+| [tests/test_handmove.py](tests/test_handmove.py) | The hand_move rule on synthetic keypoints, including false-positive cases |
+| [examples/](examples/) | Six replayed casualties with annotated videos and decisions |
+| [docs/motor-flow.svg](docs/motor-flow.svg) | The data-flow diagram above |
 
 ## Development and testing
 

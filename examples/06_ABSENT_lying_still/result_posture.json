@@ -1,0 +1,53 @@
+{
+ "windows": [
+  {
+   "posture": "lying",
+   "sitting_support": null,
+   "confidence": 1.0,
+   "fractions": {
+    "lying": 1.0,
+    "sitting": 0.0,
+    "standing": 0.0
+   },
+   "known_frame_frac": 1.0,
+   "median_phi": 106.8,
+   "median_S": -0.1,
+   "median_knee_max": 164.59,
+   "median_aspect": 2.74,
+   "fallback_frac": 0.0,
+   "target_frac": 1.0,
+   "frames": 31,
+   "vote_window_frames": 9,
+   "window": 1,
+   "t_start": 0.02,
+   "t_end": 2.01
+  }
+ ],
+ "posture_s": 2.0,
+ "fps": 15.0,
+ "posture": "lying",
+ "branch": "lying",
+ "decision": {
+  "posture": "lying",
+  "sitting_support": null,
+  "confidence": 1.0,
+  "fractions": {
+   "lying": 1.0,
+   "sitting": 0.0,
+   "standing": 0.0
+  },
+  "known_frame_frac": 1.0,
+  "median_phi": 106.8,
+  "median_S": -0.1,
+  "median_knee_max": 164.59,
+  "median_aspect": 2.74,
+  "fallback_frac": 0.0,
+  "target_frac": 1.0,
+  "frames": 31,
+  "vote_window_frames": 9,
+  "window": 1,
+  "t_start": 0.02,
+  "t_end": 2.01
+ },
+ "decided_on": "frames 0..30 of this step"
+}

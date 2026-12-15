@@ -6,7 +6,7 @@
                                      supported   -> 3 PROMPT
               lying                              -> 3 PROMPT
               nobody found in any window         -> NOT_TESTABLE
-  3 PROMPT    play the cross-arms prompt (speaker)
+  3 PROMPT    play the prompt (speaker); the test in use is prompt.test (hand_move: ma/handmove.py, 2026-11-10)
   4 RESPONSE  until timing.response_s after the prompt ends; stops as soon as the hold is seen
               OBEYED                             -> NORMAL
   5 MOTION    timing.motion_s more (motion counted from the prompt start, motion.include_response)
@@ -129,6 +129,25 @@ class Session:
         self.flags.append(f)
         self.c.log(f"FLAG {f}")
 
+    def _hand_prompt(self, t_cmd, speech_s):
+        """Hand-movement test (prompt.test hand_move, ma/handmove.py) at a prompt's start, in the judging thread,
+        before its first frame: the hand's rest position = the frames before the FIRST prompt (one tracker per
+        casualty; a 2nd round keeps it), and a hand counts only from obey_before_end_s before the speech ends.
+        Nothing for the other tests."""
+        for p in self.ca_params.values():
+            tr = p.get("tracker")
+            if tr is None:
+                continue
+            if tr.base is None:
+                tr.freeze()
+            tr.not_counted_between(t_cmd, t_cmd + max(0.0, float(speech_s) - float(tr.p["obey_before_end_s"])))
+
+    def _hand_summary(self, result):
+        """The hand-movement test's numbers (largest movement, thresholds, the times not counted) -> result."""
+        tr = next((p["tracker"] for p in self.ca_params.values() if "tracker" in p), None)
+        if tr is not None:
+            result["hand_move"] = tr.summary()
+
     def next_frame(self):
         r = self.src.read()
         if r is None:
@@ -154,7 +173,7 @@ class Session:
         for s in self.ca_sources:
             if crossarms.SOURCES[s][0] and int(hc["every_n"]) > 1 and self.frame_no % int(hc["every_n"]):
                 continue                                     # RTMW not run on this frame
-            st[s] = crossarms.state_for(s, self.ca_params[s], pose, hands)["state"] \
+            st[s] = crossarms.state_for(s, self.ca_params[s], pose, hands, t)["state"] \
                 if (hands is not None or not crossarms.SOURCES[s][0]) else "UNKNOWN"
             self.states[s].append(st[s])
         rec.add(t, self.frame_no, frame, pose, hands, st, mrow)
@@ -369,6 +388,7 @@ class Session:
             self.c.log(f"prompt {att + 1} at t={t_cmd:.2f} s ({'played' if started else 'not played'}, "
                        f"{prompt.duration:.1f} s)")
             t_audio_end = t_cmd + prompt.duration
+            self._hand_prompt(t_cmd, prompt.duration if started else float(pc.get("placeholder_s", 5.0)))
             deadline = t_audio_end + cfg["timing"]["response_s"]
             i_deadline = None
             while r is not None:
@@ -411,6 +431,7 @@ class Session:
         self.timing["prompt_response"] = dict(t_start=attempts[0]["t_cmd"] if attempts else None, t_end=self.last_t)
         result.update(response_s=cfg["timing"]["response_s"], frames=len(rec), i_cmd=i_cmd,
                       test=self.test, hold_s=self.tc["hold_s"], sources=self.ca_sources)
+        self._hand_summary(result)
         if result["verdict"] == "OBEYED" and self.motion is not None:
             self.motion.cancel()              # decided: the queued motion work is not needed
         rec.result(result)
@@ -458,8 +479,8 @@ class Session:
                                f"{prompt.duration:.1f} s)", echo=False)
                     a = dict(attempt=att + 1, t_cmd=round(t_cmd, 3), audio=str(prompt.path),
                              audio_s=round(prompt.duration, 3), player=prompt.cmd, started=started)
-                    with lock:
-                        windows.append([t_cmd, None])
+                    with lock:                            # [t_cmd, deadline, speech s (hand test)]
+                        windows.append([t_cmd, None, prompt.duration if started else float(pc.get("placeholder_s", 5.0))])
                     if started:                           # the speaker says it (<= 3 s slower than the file)
                         t_max = time.monotonic() + prompt.duration + 3.0
                         while not prompt.finished() and time.monotonic() < t_max and not halt.is_set():
@@ -502,6 +523,16 @@ class Session:
                 self.pending = r
                 break
             self.process(r[0], r[1], rec_pre, needs_rtmw(cfg), False)
+        hand_n = 0                                        # prompts already told to the hand test
+
+        def hand_windows():
+            nonlocal hand_n
+            with lock:
+                ws = [w for w in windows if w is not None]
+            for w in ws[hand_n:]:
+                self._hand_prompt(w[0], w[2])
+            hand_n = len(ws)
+        hand_windows()
         i_cmd = self.frame_no
         if cfg["motion"]["include_response"]:
             self.motion = self.new_motion()
@@ -529,6 +560,7 @@ class Session:
             if over:
                 self.pending = r
                 break
+            hand_windows()                                # a 2nd prompt started: its span not counted
             self.process(t, frame, rec, needs_rtmw(cfg), True)
             i_deadline = self.frame_no - 1
             result = self.ca_verdict(i_cmd, None)
@@ -555,6 +587,7 @@ class Session:
         self.timing["prompt_response"] = dict(t_start=attempts[0]["t_cmd"] if attempts else None, t_end=self.last_t)
         result.update(response_s=resp_s, frames=len(rec), i_cmd=i_cmd,
                       test=self.test, hold_s=self.tc["hold_s"], sources=self.ca_sources)
+        self._hand_summary(result)
         if result["verdict"] == "OBEYED" and self.motion is not None:
             self.motion.cancel()
         rec.result(result)
@@ -732,6 +765,7 @@ class Session:
                 self.pending = r
                 break
             self.process(r[0], r[1], rec_pre, needs_rtmw(cfg), False)
+        self._hand_prompt(t_cmd, att.get("audio_s", 0.0) if att.get("started") else float(pc.get("placeholder_s", 5.0)))
         i_cmd = self.frame_no
         motion = self.new_motion() if cfg["motion"]["include_response"] else None
         self.motion = motion                              # process() feeds this round's detector
@@ -769,6 +803,7 @@ class Session:
         result.update(round=n, response_s=resp_s, frames=len(rec), i_cmd=i_cmd, test=self.test, hold_s=self.tc["hold_s"],
                       sources=self.ca_sources, ended_by=why, t_cmd=round(t_cmd, 3),
                       deadline=round(win["deadline"], 3))
+        self._hand_summary(result)
         if result["verdict"] == "OBEYED" and motion is not None:
             motion.cancel()                               # decided: its queued frames are not needed
         rec.result(result)

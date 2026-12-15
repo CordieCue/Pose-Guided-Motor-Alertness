@@ -10,3 +10,4 @@ pose_eval/weights/
 *.mp4
 *.avi
 .env
+!examples/**/*.mp4

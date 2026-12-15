@@ -1,0 +1,42 @@
+{
+ "motion": {
+  "moving": true,
+  "judged_frac": 0.807,
+  "frames": 166,
+  "moving_time_s": 8.6,
+  "peak_score": 47.38,
+  "peak_joint": "l_wrist",
+  "peak_baseline_frames": 1,
+  "peak_t_s": 4.8,
+  "first_moving_t_s": 0.33
+ },
+ "counted_from": "prompt start",
+ "window": "response video (04_response/frames.avi)",
+ "frames": 166,
+ "params": {
+  "ks": [
+   1,
+   5,
+   15
+  ],
+  "strides": [
+   1,
+   1,
+   1
+  ],
+  "thr_px": {
+   "1": 0.247,
+   "5": 1.304,
+   "15": 1.784
+  },
+  "kp_conf": 0.3,
+  "margin": 0.3,
+  "max_side": 1280,
+  "settle": 3,
+  "cam_gate": 2.0,
+  "need": 2,
+  "window": 3,
+  "flow": "dis_medium"
+ },
+ "late_response": null
+}

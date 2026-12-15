@@ -9,12 +9,16 @@ Sources (config cross_arms.sources):
   rtmw_hands_either   RTMW-l body points with each wrist replaced by its hand centre, hand_extend 0, EITHER arm
   yolo_wrists_either  (not default: 1 false OBEYED on 19 recordings - hand resting on the chest)
   rtmw_hands_both     (not default: misses the side-lying crossing 184556)
-  yolo_raise_either   raise-arm test (prompt.test raise_arm): YOLO11m keypoints, either arm up (ma/raisearm.py)"""
+  yolo_raise_either   raise-arm test (prompt.test raise_arm): YOLO11m keypoints, either arm up (ma/raisearm.py)
+  yolo_hand_move_either  hand-movement test (prompt.test hand_move): either hand moved from its place before the
+                         prompt (ma/handmove.py)"""
 import numpy as np
 
 from cross_arms_test import DEFAULTS as CA_DEFAULTS
 from cross_arms_test import frame_state, holds
 
+from .handmove import DEFAULTS as M_DEFAULTS
+from .handmove import HandMove
 from .hands import hand_centres
 from .raisearm import DEFAULTS as R_DEFAULTS
 from .raisearm import frame_state as raise_state
@@ -25,12 +29,18 @@ SOURCES = {  # name: (needs RTMW, require, hand_extend override)
     "rtmw_hands_either": (True, "either", 0.0),
     "rtmw_hands_both": (True, "both", 0.0),
     "yolo_raise_either": (False, "either", None),        # raise-arm test (ma/raisearm.py)
+    "yolo_hand_move_either": (False, "either", None),    # hand-movement test (ma/handmove.py)
 }
 RAISE = {"yolo_raise_either"}
+MOVE = {"yolo_hand_move_either"}
 
 
 def source_params(name, cfg):
     _, req, ext = SOURCES[name]
+    if name in MOVE:
+        p = {**M_DEFAULTS, **(cfg.get("rules") or {}), "require": req, "hold": cfg["hold_s"], "gap": cfg["gap_s"]}
+        p["tracker"] = HandMove(p)                       # one per casualty: holds the pre-prompt hand position
+        return p
     if name in RAISE:
         return {**R_DEFAULTS, **(cfg.get("rules") or {}), "require": req, "hold": cfg["hold_s"], "gap": cfg["gap_s"]}
     p = {**CA_DEFAULTS, **(cfg.get("rules") or {}), "require": req, "hold": cfg["hold_s"], "gap": cfg["gap_s"]}
@@ -39,8 +49,13 @@ def source_params(name, cfg):
     return p
 
 
-def state_for(name, p, pose, hands):
-    """One frame's state for one source; None when that source has no data for the frame."""
+def state_for(name, p, pose, hands, t=None):
+    """One frame's state for one source; None when that source has no data for the frame.
+    t: frame time in seconds (used by the hand-movement test)."""
+    if name in MOVE:
+        if pose is None or pose.get("box") is None:
+            return p["tracker"].feed(t, np.full((17, 2), np.nan), np.zeros(17))
+        return p["tracker"].feed(t, pose["kps"], pose["conf"])
     needs_rtmw = SOURCES[name][0]
     if needs_rtmw:
         if hands is None:

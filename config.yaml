@@ -68,11 +68,28 @@ support:                # only for SITTING
     fallback: supported   # supported | geometry
 
 prompt:
-  test: raise_arm       # which command is given and checked: raise_arm (default) | cross_arms
+  test: hand_move       # which command is checked: hand_move (2026-11-10, ma/handmove.py) | raise_arm (the old
+                        # arm-angle rule) | cross_arms
   player: auto          # auto (aplay for .wav, else ffplay / paplay) | none | a command with {file},
                         # e.g. "aplay -q -D plughw:1,0 {file}"
   attempts: 1           # >1: replay the prompt (with a new response window) when it was not obeyed
   play_in_file_mode: false   # video files are a replay: the prompt is only logged unless --speaker
+
+hand_move:              # ma/handmove.py (2026-11-10, from the laptop C920 test runs): OBEYED = a hand (either; or
+                        #   both) moved UP >= 0.45 x body from where it rested before the FIRST prompt AND its wrist
+                        #   is at most 0.30 x body BELOW its own shoulder (a little lower, at or above the shoulder),
+                        #   held hold_s; counted only from 2.5 s before the speech ends. Body moved > 0.25 x body
+                        #   (sat up, rolled over, camera cut) = not judged -> the movement check decides.
+  audio: assets/prompt_raise_arm.wav    # the same prompt as raise_arm ("raise both hands ...")
+  sources:
+    - yolo_hand_move_either   # YOLO11m keypoints only (no RTMW): nothing more to load, nothing kept after a casualty
+  hold_s: 1.0
+  gap_s: 0.2
+  accept_late: true     # as raise_arm
+  already_in_pose: motion
+  rules: {}             # override ma/handmove.py DEFAULTS: mode raise (any = 2026-11-09 any direction), move 0.45,
+                        #   above_shoulder -0.30, both_above_shoulder -0.30, obey_before_end_s 2.5, baseline_s 2,
+                        #   torso_tol 0.25
 
 raise_arm:              # ma/raisearm.py: a hand clearly UP (toward the sky), arm fairly straight, held hold_s
   audio: assets/prompt_raise_arm.wav    # (2026-10-31: "both hands" spoken, ONE hand up still = obeyed;

@@ -1,0 +1,143 @@
+{
+ "casualty": "casualty_183518__replay",
+ "result": "NORMAL",
+ "reason": "obeyed the prompt (hold complete 4.93 s after it)",
+ "path": [
+  "posture=sitting",
+  "support=supported",
+  "hand_move=OBEYED"
+ ],
+ "flags": [],
+ "source": "<casualty folder>",
+ "mode": "file",
+ "fps": 15.0,
+ "frames": 106,
+ "observed_s": 7.05,
+ "timing": {
+  "posture": {
+   "t_start": 0.029648864000023423,
+   "t_end": 2.0338730240000586
+  },
+  "prompt_response": {
+   "t_start": 2.104,
+   "t_end": 7.075444319999974
+  }
+ },
+ "median_ms": {
+  "pose": 0.0,
+  "hands": null,
+  "motion": 73.5
+ },
+ "wall_s": 1.4,
+ "host": "<replay host>",
+ "steps": {
+  "posture": {
+   "windows": [
+    {
+     "posture": "sitting",
+     "sitting_support": "supported_default",
+     "confidence": 1.0,
+     "fractions": {
+      "lying": 0.0,
+      "sitting": 1.0,
+      "standing": 0.0
+     },
+     "known_frame_frac": 1.0,
+     "median_phi": 15.77,
+     "median_S": 0.22,
+     "median_knee_max": 112.88,
+     "median_aspect": 0.89,
+     "fallback_frac": 0.1,
+     "target_frac": 1.0,
+     "frames": 30,
+     "vote_window_frames": 9,
+     "window": 1,
+     "t_start": 0.03,
+     "t_end": 1.96
+    }
+   ],
+   "posture_s": 2.0,
+   "fps": 15.0,
+   "posture": "sitting",
+   "branch": "sitting",
+   "decision": {
+    "posture": "sitting",
+    "sitting_support": "supported_default",
+    "confidence": 1.0,
+    "fractions": {
+     "lying": 0.0,
+     "sitting": 1.0,
+     "standing": 0.0
+    },
+    "known_frame_frac": 1.0,
+    "median_phi": 15.77,
+    "median_S": 0.22,
+    "median_knee_max": 112.88,
+    "median_aspect": 0.89,
+    "fallback_frac": 0.1,
+    "target_frac": 1.0,
+    "frames": 30,
+    "vote_window_frames": 9,
+    "window": 1,
+    "t_start": 0.03,
+    "t_end": 1.96
+   },
+   "decided_on": "frames 0..29 of this step"
+  },
+  "support": {
+   "method": "always_supported",
+   "support": "supported",
+   "decided_by": "always_supported",
+   "frames": "01_posture frames 0..29"
+  },
+  "response": {
+   "verdict": "OBEYED",
+   "decided_by": [
+    "yolo_hand_move_either"
+   ],
+   "late": false,
+   "per_source": {
+    "yolo_hand_move_either": {
+     "verdict": "OBEYED",
+     "late": false,
+     "first_hold_start_s": 4.0,
+     "hold_complete_s": 4.93,
+     "longest_hold_s": 1.0,
+     "arms": "BOTH,LEFT",
+     "visible_frac": 1.0,
+     "baseline_frames": 31,
+     "baseline_in_pose": 0.0
+    }
+   },
+   "response_s": 5.3,
+   "frames": 75,
+   "i_cmd": 31,
+   "test": "hand_move",
+   "hold_s": 1.0,
+   "sources": [
+    "yolo_hand_move_either"
+   ],
+   "hand_move": {
+    "mode": "raise",
+    "above_shoulder": -0.3,
+    "both_above_shoulder": -0.3,
+    "peak_distance": {
+     "left": 1.388,
+     "right": 1.725
+    },
+    "move_threshold": 0.45,
+    "not_counted": [
+     [
+      2.104,
+      4.604
+     ]
+    ],
+    "baseline_arms": [
+     "left",
+     "right"
+    ]
+   }
+  }
+ },
+ "folder": "<casualty folder>"
+}

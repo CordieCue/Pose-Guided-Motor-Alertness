@@ -11,7 +11,7 @@ class StandaloneSmokeTest(unittest.TestCase):
         self.assertEqual(POSE_EVAL, PIPE / "pose_eval")
         self.assertEqual(WEIGHTS, PIPE / "pose_eval" / "weights")
         self.assertTrue((POSE_EVAL / "pose_eval" / "posture.py").is_file())
-        self.assertEqual(cfg["prompt"]["test"], "raise_arm")
+        self.assertEqual(cfg["prompt"]["test"], "hand_move")
         self.assertEqual(cfg["prompt"]["attempts"], 1)
         self.assertEqual(cfg["timing"]["response_s"], 5.3)
         self.assertTrue(cfg["motion"]["parallel"])

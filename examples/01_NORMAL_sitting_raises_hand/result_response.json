@@ -1,0 +1,48 @@
+{
+ "verdict": "OBEYED",
+ "decided_by": [
+  "yolo_hand_move_either"
+ ],
+ "late": false,
+ "per_source": {
+  "yolo_hand_move_either": {
+   "verdict": "OBEYED",
+   "late": false,
+   "first_hold_start_s": 4.0,
+   "hold_complete_s": 4.93,
+   "longest_hold_s": 1.0,
+   "arms": "BOTH,LEFT",
+   "visible_frac": 1.0,
+   "baseline_frames": 31,
+   "baseline_in_pose": 0.0
+  }
+ },
+ "response_s": 5.3,
+ "frames": 75,
+ "i_cmd": 31,
+ "test": "hand_move",
+ "hold_s": 1.0,
+ "sources": [
+  "yolo_hand_move_either"
+ ],
+ "hand_move": {
+  "mode": "raise",
+  "above_shoulder": -0.3,
+  "both_above_shoulder": -0.3,
+  "peak_distance": {
+   "left": 1.388,
+   "right": 1.725
+  },
+  "move_threshold": 0.45,
+  "not_counted": [
+   [
+    2.104,
+    4.604
+   ]
+  ],
+  "baseline_arms": [
+   "left",
+   "right"
+  ]
+ }
+}

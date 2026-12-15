@@ -1,0 +1,83 @@
+{
+ "casualty": "casualty_212151__replay",
+ "result": "NORMAL",
+ "reason": "standing",
+ "path": [
+  "posture=standing"
+ ],
+ "flags": [],
+ "source": "<casualty folder>",
+ "mode": "file",
+ "fps": 15.0,
+ "frames": 31,
+ "observed_s": 1.99,
+ "timing": {
+  "posture": {
+   "t_start": 0.050462560000028134,
+   "t_end": 2.0432337920000236
+  }
+ },
+ "median_ms": {
+  "pose": 0.0,
+  "hands": null,
+  "motion": null
+ },
+ "wall_s": 0.4,
+ "host": "<replay host>",
+ "steps": {
+  "posture": {
+   "windows": [
+    {
+     "posture": "standing",
+     "sitting_support": null,
+     "confidence": 1.0,
+     "fractions": {
+      "lying": 0.0,
+      "sitting": 0.0,
+      "standing": 1.0
+     },
+     "known_frame_frac": 1.0,
+     "median_phi": 10.1,
+     "median_S": 0.43,
+     "median_knee_max": 179.17,
+     "median_aspect": 0.4,
+     "fallback_frac": 0.0,
+     "target_frac": 1.0,
+     "frames": 31,
+     "vote_window_frames": 9,
+     "window": 1,
+     "t_start": 0.05,
+     "t_end": 2.04
+    }
+   ],
+   "posture_s": 2.0,
+   "fps": 15.0,
+   "posture": "standing",
+   "branch": "standing",
+   "decision": {
+    "posture": "standing",
+    "sitting_support": null,
+    "confidence": 1.0,
+    "fractions": {
+     "lying": 0.0,
+     "sitting": 0.0,
+     "standing": 1.0
+    },
+    "known_frame_frac": 1.0,
+    "median_phi": 10.1,
+    "median_S": 0.43,
+    "median_knee_max": 179.17,
+    "median_aspect": 0.4,
+    "fallback_frac": 0.0,
+    "target_frac": 1.0,
+    "frames": 31,
+    "vote_window_frames": 9,
+    "window": 1,
+    "t_start": 0.05,
+    "t_end": 2.04
+   },
+   "decided_on": "frames 0..30 of this step"
+  }
+ },
+ "folder": "<casualty folder>"
+}
